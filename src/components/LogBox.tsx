@@ -1,14 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { todayISO, addDays } from '../lib/dates';
-import { KIND_LABEL, REASON_LABEL, type NoteKind, type Reason } from '../lib/types';
+import { KIND_LABEL, REASON_GROUPS, REASON_LABEL, type NoteKind, type Reason } from '../lib/types';
 import FollowUpSelect, { resolveFollowUp, type FollowUpChoice } from './FollowUpSelect';
 
+// A lead or job order a note can be linked to. `mine` means this person is already on it.
+type LinkOpt = { id: string; role: string; label: string; mine: boolean };
+
+const label = (role: string, company?: { name: string } | null) => (company?.name ? `${role} · ${company.name}` : role);
+const mineFirst = (a: LinkOpt, b: LinkOpt) => Number(b.mine) - Number(a.mine);
+// Start on the lead or job order from last time if it is still open, else the only one this person is on.
+const startOn = (opts: LinkOpt[], lastId?: string | null) => {
+  if (lastId && opts.some((o) => o.id === lastId)) return lastId;
+  const mine = opts.filter((o) => o.mine);
+  return mine.length === 1 ? mine[0].id : '';
+};
+
 /** Log a touch on a person, and set (or clear) their next follow-up in the same step. */
-export default function LogBox({ personId, leads, lastReason, onSaved }: {
+export default function LogBox({ personId, lastReason, lastLinkId, onSaved }: {
   personId: string;
-  leads: { id: string; role: string }[];
   lastReason?: Reason | null;
+  lastLinkId?: string | null;
   onSaved: () => void;
 }) {
   const [body, setBody] = useState('');
@@ -19,26 +31,72 @@ export default function LogBox({ personId, leads, lastReason, onSaved }: {
   const [picked, setPicked] = useState('');
   const [more, setMore] = useState(false);
   const [when, setWhen] = useState(todayISO());
+  const [leads, setLeads] = useState<LinkOpt[]>([]);
+  const [jobs, setJobs] = useState<LinkOpt[]>([]);
   const [leadId, setLeadId] = useState('');
+  const [jobId, setJobId] = useState('');
   const [replied, setReplied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Open leads and job orders this note could be about.
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const [on, ls, js] = await Promise.all([
+        supabase.from('lead_people').select('lead_id').eq('person_id', personId),
+        supabase.from('leads').select('id,role,company:companies(name)').eq('status', 'open').order('opened_on', { ascending: false }),
+        supabase.from('job_orders').select('id,role,client_contact_id,company:companies(name),job_order_candidates(person_id)')
+          .in('status', ['open', 'on_hold']).order('opened_on', { ascending: false }),
+      ]);
+      if (!live) return;
+      const onLead = new Set(((on.data || []) as any[]).map((r) => r.lead_id));
+      const l: LinkOpt[] = ((ls.data || []) as any[])
+        .map((r) => ({ id: r.id, role: r.role, label: label(r.role, r.company), mine: onLead.has(r.id) })).sort(mineFirst);
+      const j: LinkOpt[] = ((js.data || []) as any[]).map((r) => ({
+        id: r.id, role: r.role, label: label(r.role, r.company),
+        mine: r.client_contact_id === personId || (r.job_order_candidates || []).some((c: any) => c.person_id === personId),
+      })).sort(mineFirst);
+      setLeads(l); setJobs(j);
+      setLeadId(startOn(l, lastLinkId)); setJobId(startOn(j, lastLinkId));
+    })();
+    return () => { live = false; };
+  }, [personId, lastLinkId]);
 
   async function save() {
     if (!body.trim()) { setError('Write a note first.'); return; }
     if (fu === 'pick' && !picked) { setError('Pick a follow-up date, or choose No follow-up.'); return; }
     setSaving(true); setError('');
+    const lead = reason === 'lead' ? leads.find((l) => l.id === leadId) : undefined;
+    const job = reason === 'search' ? jobs.find((j) => j.id === jobId) : undefined;
+    const linked = reason === 'lead' || reason === 'search';
     const { error: e1 } = await supabase.from('notes').insert({
       person_id: personId, kind, body: body.trim(), occurred_on: when,
-      reason: reason || null, reason_detail: detail.trim() || null,
-      lead_id: leadId || null, connected: replied,
+      reason: reason || null, reason_detail: linked ? (lead || job)?.role || null : detail.trim() || null,
+      lead_id: lead?.id || null, job_order_id: job?.id || null, connected: replied,
     });
     if (e1) { setSaving(false); setError(e1.message); return; }
     const { error: e2 } = await supabase.from('people').update({ next_follow_up: resolveFollowUp(fu, picked) }).eq('id', personId);
     setSaving(false);
     if (e2) { setError(e2.message); return; }
-    setBody(''); setDetail(''); setFu('none'); setPicked(''); setMore(false); setWhen(todayISO()); setLeadId(''); setReplied(false);
+    setBody(''); setDetail(''); setFu('none'); setPicked(''); setMore(false); setWhen(todayISO()); setReplied(false);
     onSaved();
+  }
+
+  // The "which one" picker shown beside the reason for Lead and Search.
+  function linkPicker(opts: LinkOpt[], value: string, onChange: (id: string) => void, what: string) {
+    if (!opts.length) return <span className="tiny muted">No open {what}s</span>;
+    const mine = opts.filter((o) => o.mine);
+    const rest = opts.filter((o) => !o.mine);
+    const row = (o: LinkOpt) => <option key={o.id} value={o.id}>{o.label}</option>;
+    return (
+      <select className="select" aria-label={`Which ${what}`} value={value} onChange={(e) => onChange(e.target.value)} style={{ maxWidth: 240 }}>
+        <option value="">Which {what}?</option>
+        {mine.length > 0 && rest.length > 0
+          ? <><optgroup label="This person">{mine.map(row)}</optgroup><optgroup label="Others">{rest.map(row)}</optgroup></>
+          : opts.map(row)}
+      </select>
+    );
   }
 
   return (
@@ -52,13 +110,6 @@ export default function LogBox({ personId, leads, lastReason, onSaved }: {
           <label className="tiny muted" htmlFor="note-when">Happened</label>
           <input id="note-when" type="date" className="select" value={when} max={todayISO()} min={addDays(todayISO(), -365)}
             onChange={(e) => setWhen(e.target.value)} />
-          {leads.length > 0 && <>
-            <label className="tiny muted" htmlFor="note-lead">About</label>
-            <select id="note-lead" className="select" value={leadId} onChange={(e) => setLeadId(e.target.value)} style={{ maxWidth: 260 }}>
-              <option value="">No lead</option>
-              {leads.map((l) => <option key={l.id} value={l.id}>{l.role}</option>)}
-            </select>
-          </>}
           {(kind === 'email' || kind === 'inmail') && (
             <label className="small muted row" style={{ gap: 6 }}>
               <input type="checkbox" checked={replied} onChange={(e) => setReplied(e.target.checked)} /> They replied
@@ -74,8 +125,14 @@ export default function LogBox({ personId, leads, lastReason, onSaved }: {
         <label htmlFor="note-reason" className="sr">Reason</label>
         <select id="note-reason" className="select" value={reason} onChange={(e) => setReason(e.target.value as Reason | '')}>
           <option value="">No reason</option>
-          {(Object.keys(REASON_LABEL) as Reason[]).map((r) => <option key={r} value={r}>{REASON_LABEL[r]}</option>)}
+          {REASON_GROUPS.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.reasons.map((r) => <option key={r} value={r}>{REASON_LABEL[r]}</option>)}
+            </optgroup>
+          ))}
         </select>
+        {reason === 'lead' && linkPicker(leads, leadId, setLeadId, 'lead')}
+        {reason === 'search' && linkPicker(jobs, jobId, setJobId, 'job order')}
         {(reason === 'job_bd' || reason === 'mpc') && (
           <input className="select" style={{ width: 170 }} aria-label={reason === 'mpc' ? 'Candidate marketed' : 'Role'}
             placeholder={reason === 'mpc' ? 'Candidate' : 'Role'} value={detail} onChange={(e) => setDetail(e.target.value)} />

@@ -48,7 +48,8 @@ export default function Person() {
 
   const openLeads = leads.filter((l) => l.status === 'open');
   const nextLead = openLeads[0];
-  const lastReason = (notes.find((n) => n.reason)?.reason || null) as Reason | null;
+  const lastWhy = notes.find((n) => n.reason);
+  const lastReason = (lastWhy?.reason || null) as Reason | null;
   const late = isOverdue(p.next_follow_up);
 
   return (
@@ -110,7 +111,7 @@ export default function Person() {
       </div>
 
       {error && <div className="error">{error}</div>}
-      <LogBox personId={p.id} leads={openLeads} lastReason={lastReason} onSaved={load} />
+      <LogBox personId={p.id} lastReason={lastReason} lastLinkId={lastWhy?.lead_id || lastWhy?.job_order_id || null} onSaved={load} />
       <NoteList notes={notes} />
 
       {editing && <EditPerson person={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}

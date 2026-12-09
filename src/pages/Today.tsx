@@ -35,7 +35,7 @@ export default function Today() {
     const ids = people.map((p) => p.id);
     const [leads, notes, logged] = await Promise.all([
       ids.length ? supabase.from('lead_people').select('person_id,lead:leads(id,role,status)').in('person_id', ids) : Promise.resolve({ data: [] as any[] }),
-      ids.length ? supabase.from('notes').select('id,person_id,kind,reason,reason_detail,body,occurred_on,created_at').in('person_id', ids).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }) : Promise.resolve({ data: [] as any[] }),
+      ids.length ? supabase.from('notes').select('id,person_id,kind,reason,reason_detail,lead_id,job_order_id,body,occurred_on,created_at').in('person_id', ids).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }) : Promise.resolve({ data: [] as any[] }),
       supabase.from('notes').select('id', { count: 'exact', head: true }).gte('created_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     ]);
     const leadBy: Record<string, { id: string; role: string }> = {};
@@ -103,7 +103,9 @@ export default function Today() {
                       {p.title && <span className="small faint"> · {p.title}</span>}
                     </div>
                     <div className="small" style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {lead ? <Link to={`/leads?open=${lead.id}`} className="strong">{reason}</Link> : <span className="strong">{reason}</span>}
+                      {lead ? <Link to={`/leads?open=${lead.id}`} className="strong">{reason}</Link>
+                        : last?.reason === 'search' && last.job_order_id ? <Link to={`/job-orders/${last.job_order_id}`} className="strong">{reason}</Link>
+                        : <span className="strong">{reason}</span>}
                     </div>
                     <span className="tiny faint" style={{ width: 104, whiteSpace: 'nowrap' }}>
                       {last ? `${KIND_LABEL[last.kind]} ${fmtShort(last.occurred_on)}` : 'Nothing logged'}
@@ -121,7 +123,7 @@ export default function Today() {
                   {open === p.id && (
                     <div style={{ padding: '0 16px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                       {last && <div className="small muted">Last: {KIND_LABEL[last.kind]} {fmtShort(last.occurred_on)}: {last.body}</div>}
-                      <LogBox personId={p.id} leads={lead ? [lead] : []} lastReason={lead ? 'lead' : last?.reason || null}
+                      <LogBox personId={p.id} lastReason={lead ? 'lead' : last?.reason || null} lastLinkId={lead ? lead.id : last?.lead_id || last?.job_order_id || null}
                         onSaved={() => { setOpen(null); load(); }} />
                     </div>
                   )}

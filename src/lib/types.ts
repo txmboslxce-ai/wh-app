@@ -25,7 +25,7 @@ export type Company = {
 };
 
 export type NoteKind = 'call' | 'email' | 'inmail' | 'meeting' | 'note';
-export type Reason = 'lead' | 'job_bd' | 'mpc' | 'flip' | 'check_in';
+export type Reason = 'lead' | 'job_bd' | 'mpc' | 'flip' | 'check_in' | 'search';
 
 export type Note = {
   id: string;
@@ -58,8 +58,14 @@ export const KIND_LABEL: Record<NoteKind, string> = {
   call: 'Call', email: 'Email', inmail: 'InMail', meeting: 'Meeting', note: 'Note',
 };
 export const REASON_LABEL: Record<Reason, string> = {
-  lead: 'Lead', job_bd: 'Job BD', mpc: 'MPC', flip: 'Flip', check_in: 'Check-in',
+  lead: 'Lead', job_bd: 'Job BD', mpc: 'MPC', flip: 'Flip', check_in: 'Check-in', search: 'Search',
 };
+// How the reason list is grouped when logging.
+export const REASON_GROUPS: { label: string; reasons: Reason[] }[] = [
+  { label: 'BD', reasons: ['lead', 'job_bd', 'mpc', 'flip'] },
+  { label: 'Recruitment', reasons: ['search'] },
+  { label: 'General', reasons: ['check_in'] },
+];
 
 // The tags that sort people into tabs on Today and People. Everyone else is cold.
 export const WORK_TAGS = ['Client', 'Warm', 'Candidate'];

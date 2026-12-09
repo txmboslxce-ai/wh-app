@@ -63,8 +63,12 @@ export default function NoteList({ notes, showWho }: { notes: Note[]; showWho?: 
                     {showWho && (n.person
                       ? <span>· <Link to={`/people/${n.person.id}`}>{n.person.full_name}</Link></span>
                       : <span>· Company</span>)}
-                    {n.reason && <span>· {REASON_LABEL[n.reason]}{n.reason_detail ? `: ${n.reason_detail}` : ''}</span>}
-                    {n.lead && <span>· re: <Link to={`/leads?open=${n.lead.id}`}>{n.lead.role}</Link></span>}
+                    {n.reason === 'lead' && n.lead_id
+                      ? <span>· Lead: <Link to={`/leads?open=${n.lead_id}`}>{n.lead?.role || n.reason_detail || 'open'}</Link></span>
+                      : n.reason === 'search' && n.job_order_id
+                        ? <span>· Search: <Link to={`/job-orders/${n.job_order_id}`}>{n.reason_detail || 'open'}</Link></span>
+                        : n.reason && <span>· {REASON_LABEL[n.reason]}{n.reason_detail ? `: ${n.reason_detail}` : ''}</span>}
+                    {n.lead && n.reason !== 'lead' && <span>· re: <Link to={`/leads?open=${n.lead.id}`}>{n.lead.role}</Link></span>}
                     {n.pinned && <span>· Pinned</span>}
                     <span style={{ flex: 1 }} />
                     <button className="btn-link" aria-label={closed ? 'Expand note' : 'Collapse note'}
