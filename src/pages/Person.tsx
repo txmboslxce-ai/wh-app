@@ -62,7 +62,7 @@ export default function Person() {
         <div className="row" style={{ gap: 16, minWidth: 0 }}>
           <div className="avatar">{initials(p.full_name)}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-            <h1>{p.full_name}</h1>
+            <div className="row" style={{ flexWrap: 'wrap', gap: '6px 12px' }}><h1>{p.full_name}</h1>{p.tags.some((t) => t.name === 'Client') && <span className="chip dark">Client</span>}</div>
             <div className="muted">
               {p.title}
               {p.title && p.company && ' at '}
