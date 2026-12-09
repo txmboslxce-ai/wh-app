@@ -25,7 +25,7 @@ export default function JobOrders() {
 
   useEffect(() => {
     supabase.from('job_orders')
-      .select('id,role,status,client_follow_up,client_follow_up_reason,company:companies(name),contact:people(id,full_name),job_order_tags(tag:tags(id,name)),job_order_candidates(stage)')
+      .select('id,role,status,client_follow_up,client_follow_up_reason,company:companies(name),contact:people!job_orders_client_contact_id_fkey(id,full_name),job_order_tags(tag:tags(id,name)),job_order_candidates(stage)')
       .then(({ data, error }) => {
         if (error) setError(error.message);
         setRows(((data || []) as any[]).map((j) => {

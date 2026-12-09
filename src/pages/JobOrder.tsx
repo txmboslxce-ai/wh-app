@@ -33,7 +33,7 @@ export default function JobOrder() {
 
   const load = useCallback(async () => {
     const [j, c, n] = await Promise.all([
-      supabase.from('job_orders').select('*, company:companies(id,name), contact:people(id,full_name,title), job_order_tags(tag:tags(id,name))').eq('id', id).single(),
+      supabase.from('job_orders').select('*, company:companies(id,name), contact:people!job_orders_client_contact_id_fkey(id,full_name,title), job_order_tags(tag:tags(id,name))').eq('id', id).single(),
       supabase.from('job_order_candidates').select('person_id,stage,next_follow_up,person:people(id,full_name,title,company:companies(name))').eq('job_order_id', id),
       supabase.from('notes').select('*, person:people!notes_person_id_fkey(id,full_name)').eq('job_order_id', id).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }),
     ]);
