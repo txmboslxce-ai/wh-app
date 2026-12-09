@@ -14,14 +14,14 @@ type Row = {
   last: Note | null;
 };
 
-const TABS = ['Leads', 'Clients', 'Warm', 'Cold', 'Candidates', 'All'];
+const TABS = ['All', 'Leads', 'Clients', 'Warm', 'Cold', 'Candidates'];
 const CAP = 10;
 
 export default function Today() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState('Leads');
+  const [tab, setTab] = useState('All');
   const [open, setOpen] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [done, setDone] = useState(0);
