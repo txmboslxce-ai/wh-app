@@ -20,7 +20,7 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
         supabase.from('people').select('id,full_name,title,company:companies(name)').or(`full_name.ilike.${like},title.ilike.${like},email.ilike.${like}`).limit(8),
         supabase.from('companies').select('id,name,location').ilike('name', like).limit(5),
         supabase.from('tags').select('name,person_tags(person:people(id,full_name)),company_tags(company:companies(id,name))').ilike('name', like).limit(3),
-        supabase.from('notes').select('id,body,occurred_on,person:people(id,full_name),company_id').ilike('body', like).order('occurred_on', { ascending: false }).limit(6),
+        supabase.from('notes').select('id,body,occurred_on,person:people!notes_person_id_fkey(id,full_name),company_id').ilike('body', like).order('occurred_on', { ascending: false }).limit(6),
       ]);
       const out: Hit[] = [];
       (people.data || []).forEach((p: any) => out.push({ key: 'p' + p.id, group: 'People', label: p.full_name, sub: [p.title, p.company?.name].filter(Boolean).join(' · '), to: `/people/${p.id}` }));

@@ -7,6 +7,12 @@ import Login from './pages/Login';
 import People from './pages/People';
 import Person from './pages/Person';
 import Soon from './pages/Soon';
+import Today from './pages/Today';
+import Companies from './pages/Companies';
+import Company from './pages/Company';
+import Leads from './pages/Leads';
+import JobOrders from './pages/JobOrders';
+import JobOrder from './pages/JobOrder';
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -25,13 +31,14 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout email={session.user.email || ''} />}>
-          <Route path="/" element={<Soon title="Today" />} />
+          <Route path="/" element={<Today />} />
           <Route path="/people" element={<People />} />
           <Route path="/people/:id" element={<Person />} />
-          <Route path="/companies" element={<Soon title="Companies" />} />
-          <Route path="/companies/:id" element={<Soon title="Company" />} />
-          <Route path="/leads" element={<Soon title="Leads" />} />
-          <Route path="/job-orders" element={<Soon title="Job orders" />} />
+          <Route path="/companies" element={<Companies />} />
+          <Route path="/companies/:id" element={<Company />} />
+          <Route path="/leads" element={<Leads />} />
+          <Route path="/job-orders" element={<JobOrders />} />
+          <Route path="/job-orders/:id" element={<JobOrder />} />
           <Route path="*" element={<Soon title="Not found" />} />
         </Route>
       </Routes>
