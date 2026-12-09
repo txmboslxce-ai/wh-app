@@ -160,7 +160,7 @@ export default function Company() {
             <span style={{ flex: 1 }} /><button className="btn" onClick={addNote} disabled={!body.trim()}>Save</button>
           </div>
         </div>
-        <NoteList notes={notes} showWho />
+        <NoteList notes={notes} showWho onChanged={load} />
       </section>
 
       {editing && <EditCompany co={co} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}

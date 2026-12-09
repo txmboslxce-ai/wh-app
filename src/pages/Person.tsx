@@ -112,7 +112,7 @@ export default function Person() {
 
       {error && <div className="error">{error}</div>}
       <LogBox personId={p.id} lastReason={lastReason} lastLinkId={lastWhy?.lead_id || lastWhy?.job_order_id || null} onSaved={load} />
-      <NoteList notes={notes} />
+      <NoteList notes={notes} onChanged={load} />
 
       {editing && <EditPerson person={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
     </div>

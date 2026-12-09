@@ -139,7 +139,7 @@ export default function JobOrder() {
           <div className="controls"><span style={{ flex: 1 }} /><button className="btn" disabled={!body.trim()}
             onClick={async () => { await run(supabase.from('notes').insert({ job_order_id: id, kind: 'note', body: body.trim() })); setBody(''); }}>Save</button></div>
         </div>
-        <NoteList notes={notes} />
+        <NoteList notes={notes} onChanged={load} />
       </section>
       {error && <div className="error">{error}</div>}
       {editing && <EditJob job={job} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}

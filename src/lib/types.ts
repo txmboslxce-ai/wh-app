@@ -24,7 +24,7 @@ export type Company = {
   tags: Tag[];
 };
 
-export type NoteKind = 'call' | 'email' | 'inmail' | 'meeting' | 'note';
+export type NoteKind = 'call' | 'voicemail' | 'email' | 'inmail' | 'meeting' | 'note';
 export type Reason = 'lead' | 'job_bd' | 'mpc' | 'flip' | 'check_in' | 'search';
 
 export type Note = {
@@ -55,8 +55,11 @@ export type Contact = {
 };
 
 export const KIND_LABEL: Record<NoteKind, string> = {
-  call: 'Call', email: 'Email', inmail: 'InMail', meeting: 'Meeting', note: 'Note',
+  call: 'Call', voicemail: 'Voicemail', email: 'Email', inmail: 'InMail', meeting: 'Meeting', note: 'Note',
 };
+// Messages that can be marked as replied to after the fact.
+export const REPLY_KINDS: NoteKind[] = ['email', 'inmail'];
+
 export const REASON_LABEL: Record<Reason, string> = {
   lead: 'Lead', job_bd: 'Job BD', mpc: 'MPC', flip: 'Flip', check_in: 'Check-in', search: 'Search',
 };

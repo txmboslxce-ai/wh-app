@@ -46,7 +46,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - **lead_people**: who is on a lead; one person is `is_chasing`.
 - **job_order_candidates**: person, stage (longlist, submitted, interviewing, offer, placed, rejected), `next_follow_up`.
 - **notes**: the only log, written by people (no system entries).
-  - `kind`: call, email, inmail, meeting, note. Calls and meetings count as connected automatically.
+  - `kind`: call, voicemail, email, inmail, meeting, note. Calls and meetings count as connected automatically; a voicemail never does. An email or InMail counts as connected once marked replied (`connected = true`), either when logged or later with the "Mark replied" link on the note.
   - `reason`: lead, job_bd, mpc, flip, search, check_in. Lead and Search link the note to a lead or job order (`lead_id`, `job_order_id`) and copy the role into `reason_detail`. Job BD and MPC take free text in `reason_detail`.
   - Also `occurred_on`, `pinned`, `connected`.
 - View `person_contact`: last reached out and last connected per person.
@@ -57,6 +57,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - **A lead only exists when Tim adds one.** Leads are hot client conversations, not job-chase activity. Marking a lead Won creates a job order.
 - **Client badge**: a dark "Client" chip beside the name on person and company pages when the Client tag is present.
 - Notes on a company page combine the company's own notes with notes on its people.
+- Candidates: Pembroke candidates live in WH (job orders are the Pembroke ATS). LSS candidates stay in BEACON, which Claude never writes to without Tim's approval each time.
 - Search opens with Cmd+K and covers people, companies, tags and notes.
 
 ## Design rules
