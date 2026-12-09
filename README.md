@@ -16,4 +16,4 @@ npm run dev
 
 ## Deploy
 
-Cloudflare Pages: build command `npm run build`, output folder `dist`, and the two `VITE_SUPABASE_*` variables set in the Pages project.
+Cloudflare Worker `wh-app` (static assets, see `wrangler.jsonc`): build command `npm run build`, deploy command `npx wrangler deploy`, and the two `VITE_SUPABASE_*` build variables. See `CLAUDE.md` for the full working notes.
