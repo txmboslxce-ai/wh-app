@@ -7,7 +7,7 @@ import { fmtMonth, fmtShort } from '../lib/dates';
 import { KIND_LABEL, REASON_LABEL, REPLY_KINDS, type Note, type NoteKind } from '../lib/types';
 
 const FILTERS: [string, NoteKind | null][] = [
-  ['All', null], ['Calls', 'call'], ['Voicemails', 'voicemail'], ['Emails', 'email'], ['InMails', 'inmail'], ['Meetings', 'meeting'], ['Notes', 'note'],
+  ['All', null], ['Calls', 'call'], ['Voicemails', 'voicemail'], ['Emails', 'email'], ['InMails', 'inmail'], ['Connection requests', 'connection'], ['LinkedIn messages', 'li_message'], ['Meetings', 'meeting'], ['Notes', 'note'],
 ];
 
 /** BEACON-style notes: type filter, collapsible months, collapsible notes. */

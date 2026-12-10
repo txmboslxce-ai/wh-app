@@ -173,7 +173,7 @@ export default function Reports() {
           })}
         </div>
       </section>
-      <div className="tiny faint">Outreach is calls, voicemails, emails and InMails. Reason Search counts as recruitment; everything else is BD. A connect is a call, a meeting or a reply, counted on the day it happened.</div>
+      <div className="tiny faint">Outreach is calls, voicemails, emails, InMails, connection requests and LinkedIn messages. Reason Search counts as recruitment; everything else is BD. A connect is a call, a meeting or a reply, counted on the day it happened.</div>
     </div>
   );
 }

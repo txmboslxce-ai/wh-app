@@ -63,7 +63,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
   - Closed: declined (candidate said no), not_progressed (we said no), rejected (client said no)
   - Logging a call, voicemail, email or InMail with reason Search puts the person on that job order as contacted, or moves them up from identified or maybe.
 - **notes**: the only log, written by people (no system entries).
-  - `kind`: call, voicemail, email, inmail, meeting, note. Calls and meetings count as connected automatically; a voicemail never does. An email or InMail counts as connected once marked replied (`connected = true`), either when logged or later with the "Mark replied" link on the note.
+  - `kind`: call, voicemail, email, inmail, connection (LinkedIn connection request with a note), li_message (LinkedIn message to a 1st-degree connection), meeting, note. The log box groups them as LinkedIn, Email, Phone, Other (`KIND_GROUPS`). Calls and meetings count as connected automatically; a voicemail never does, and nor does a connection request being accepted. An email, InMail, connection request or LinkedIn message counts as connected once marked replied (`connected = true`), either when logged or later with the "Mark replied" link on the note.
   - `reason`: lead, job_bd, mpc, flip, search, check_in. Lead and Search link the note to a lead or job order (`lead_id`, `job_order_id`) and copy the role into `reason_detail`. Job BD and MPC take free text in `reason_detail`.
   - Also `occurred_on`, `pinned`, `connected`.
   - `connected_on` is the day the connect happened, set by a trigger: the note's own date for calls, meetings and messages logged as replied; today (Alberta) when a message is marked replied later. Reports count connects on this day.
@@ -82,7 +82,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - Search opens with Cmd+K and covers people, companies, tags and notes.
 - **MPCs page** (`/mpcs`): Marketing and Past tabs, same row format as Leads. The panel (`?open=<person id>`) has the pitch and the Marketed to list. "+ Market to someone" opens that person's page with the log box set to MPC and the candidate (`/people/<id>?mpc=<candidate id>`). "Add lead" on a reply opens Add lead with the hiring manager filled in and attaches the candidate to the new lead as specced in.
 - **Reports page** (`/reports`): all the maths is in `buildReport` in `src/lib/report.ts`, a plain function, so test it there.
-  - Outreach is calls, voicemails, emails and InMails. Reason Search is recruitment; everything else, including no reason, is BD.
+  - Outreach is calls, voicemails, emails, InMails, connection requests and LinkedIn messages. Notes logged as InMail before 10 Dec 2026 may really be connection requests or messages; they can't be told apart. Reason Search is recruitment; everything else, including no reason, is BD.
   - A connect is any note with `connected`, counted on `connected_on`.
   - People added uses `people.created_at`. The 132 people migrated from the old WH were re-dated to their first note so they don't all count as added on 10 Dec 2026.
   - Rows are read with `fetchAll` (`src/lib/fetchAll.ts`) because Supabase returns 1,000 rows at most per request.

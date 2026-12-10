@@ -1,6 +1,6 @@
 import { addDays, todayISO, toISO } from './dates';
 import { PHASES, phaseOf, type Stage } from './data';
-import { REASON_LABEL, type NoteKind, type Reason } from './types';
+import { REASON_LABEL, REPLY_KINDS, type NoteKind, type Reason } from './types';
 
 // The slice of a note the Reports page needs.
 export type RNote = {
@@ -9,7 +9,7 @@ export type RNote = {
 };
 
 /** Reaching out: calls, voicemails, emails and InMails. Meetings and plain notes are not outreach. */
-export const OUTREACH: NoteKind[] = ['call', 'voicemail', 'email', 'inmail'];
+export const OUTREACH: NoteKind[] = ['call', 'voicemail', 'email', 'inmail', 'connection', 'li_message'];
 export const isOutreach = (n: RNote) => OUTREACH.includes(n.kind);
 /** Recruitment is outreach for a search. Everything else is BD. */
 export const isRecruitment = (n: RNote) => n.reason === 'search';
@@ -101,8 +101,9 @@ const joined = (parts: string[], none: string) => parts.filter(Boolean).join(' Â
 
 function channels(list: RNote[]): string {
   const n = (k: string[]) => list.filter((x) => k.includes(x.kind)).length;
-  const [inmail, email, calls] = [n(['inmail']), n(['email']), n(['call', 'voicemail'])];
-  return joined([inmail ? `${inmail} InMail` : '', email ? `${email} email` : '', calls ? plural(calls, 'call') : ''], '');
+  const [inmail, conn, msg, email, calls] = [n(['inmail']), n(['connection']), n(['li_message']), n(['email']), n(['call', 'voicemail'])];
+  return joined([inmail ? `${inmail} InMail` : '', conn ? plural(conn, 'connection request') : '', msg ? plural(msg, 'LinkedIn message') : '',
+    email ? `${email} email` : '', calls ? plural(calls, 'call') : ''], '');
 }
 
 /** Everything the Reports page shows, worked out from the rows. `who` is a user id, or '' for everyone. */
@@ -142,7 +143,8 @@ export function buildReport(data: RData, key: PeriodKey, who: string, today: str
   const recent = outreach.filter((n) => n.occurred_on >= addDays(today, -29));
   const rate = (label: string, list: RNote[]) => ({ label, sent: list.length, connected: list.filter((n) => n.connected).length });
   const byReason = REASON_ORDER.map((k) => rate(k === 'none' ? 'No reason' : REASON_LABEL[k], recent.filter((n) => (n.reason || 'none') === k))).filter((x) => x.sent);
-  const byChannel = [rate('InMail', recent.filter((n) => n.kind === 'inmail')), rate('Email', recent.filter((n) => n.kind === 'email')),
+  const byChannel = [rate('InMail', recent.filter((n) => n.kind === 'inmail')), rate('Connection request', recent.filter((n) => n.kind === 'connection')),
+    rate('LinkedIn message', recent.filter((n) => n.kind === 'li_message')), rate('Email', recent.filter((n) => n.kind === 'email')),
     rate('Phone', recent.filter((n) => n.kind === 'call' || n.kind === 'voicemail'))].filter((x) => x.sent);
 
   // Searches: where the candidates sit, and whether anything went out this week.
@@ -159,7 +161,7 @@ export function buildReport(data: RData, key: PeriodKey, who: string, today: str
     p, days, top, byReason, byChannel, all: rate('All', recent), searches,
     bd: tile(false), rec: tile(true),
     con: { n: connects.length, sub: joined([count(['call']) ? plural(count(['call']), 'call') : '', count(['meeting']) ? plural(count(['meeting']), 'meeting') : '',
-      count(['email', 'inmail']) ? plural(count(['email', 'inmail']), 'reply', 'replies') : ''], none) },
+      count(REPLY_KINDS) ? plural(count(REPLY_KINDS), 'reply', 'replies') : ''], none) },
     ppl: { n: added.length, sub: joined([cands ? plural(cands, 'candidate') : '', added.length - cands ? plural(added.length - cands, 'contact') : ''], none) },
     newLeads: { n: newLeads.length, sub: p.prev ? `${leads.filter((l) => within(l.opened_on, p.prev!.from, p.prev!.to)).length} ${p.prev.label}` : key === 'today' ? (newLeads.length ? 'Opened today' : none) : since },
     open: open.length,

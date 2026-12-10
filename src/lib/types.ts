@@ -24,7 +24,7 @@ export type Company = {
   tags: Tag[];
 };
 
-export type NoteKind = 'call' | 'voicemail' | 'email' | 'inmail' | 'meeting' | 'note';
+export type NoteKind = 'call' | 'voicemail' | 'email' | 'inmail' | 'connection' | 'li_message' | 'meeting' | 'note';
 export type Reason = 'lead' | 'job_bd' | 'mpc' | 'flip' | 'check_in' | 'search';
 
 export type Note = {
@@ -57,10 +57,18 @@ export type Contact = {
 };
 
 export const KIND_LABEL: Record<NoteKind, string> = {
-  call: 'Call', voicemail: 'Voicemail', email: 'Email', inmail: 'InMail', meeting: 'Meeting', note: 'Note',
+  call: 'Call', voicemail: 'Voicemail', email: 'Email', inmail: 'InMail',
+  connection: 'Connection request', li_message: 'LinkedIn message', meeting: 'Meeting', note: 'Note',
 };
+// How the type list is grouped when logging.
+export const KIND_GROUPS: { label: string; kinds: NoteKind[] }[] = [
+  { label: 'LinkedIn', kinds: ['inmail', 'connection', 'li_message'] },
+  { label: 'Email', kinds: ['email'] },
+  { label: 'Phone', kinds: ['call', 'voicemail'] },
+  { label: 'Other', kinds: ['meeting', 'note'] },
+];
 // Messages that can be marked as replied to after the fact.
-export const REPLY_KINDS: NoteKind[] = ['email', 'inmail'];
+export const REPLY_KINDS: NoteKind[] = ['email', 'inmail', 'connection', 'li_message'];
 
 export const REASON_LABEL: Record<Reason, string> = {
   lead: 'Lead', job_bd: 'Job BD', mpc: 'MPC', flip: 'Flip', check_in: 'Check-in', search: 'Search',

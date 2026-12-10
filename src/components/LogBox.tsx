@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { todayISO, addDays } from '../lib/dates';
-import { KIND_LABEL, REASON_GROUPS, REASON_LABEL, type NoteKind, type Reason } from '../lib/types';
+import { KIND_GROUPS, KIND_LABEL, REASON_GROUPS, REASON_LABEL, REPLY_KINDS, type NoteKind, type Reason } from '../lib/types';
 import FollowUpSelect, { resolveFollowUp, type FollowUpChoice } from './FollowUpSelect';
 
 // A lead or job order a note can be linked to. `mine` means this person is already on it.
@@ -124,7 +124,7 @@ export default function LogBox({ personId, lastReason, lastLinkId, startMpc, onS
           <label className="tiny muted" htmlFor="note-when">Happened</label>
           <input id="note-when" type="date" className="select" value={when} max={todayISO()} min={addDays(todayISO(), -365)}
             onChange={(e) => setWhen(e.target.value)} />
-          {(kind === 'email' || kind === 'inmail') && (
+          {REPLY_KINDS.includes(kind) && (
             <label className="small muted row" style={{ gap: 6 }}>
               <input type="checkbox" checked={replied} onChange={(e) => setReplied(e.target.checked)} /> They replied
             </label>
@@ -134,7 +134,11 @@ export default function LogBox({ personId, lastReason, lastLinkId, startMpc, onS
       <div className="controls">
         <label htmlFor="note-kind" className="sr">Type</label>
         <select id="note-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value as NoteKind)}>
-          {(Object.keys(KIND_LABEL) as NoteKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+          {KIND_GROUPS.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.kinds.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+            </optgroup>
+          ))}
         </select>
         <label htmlFor="note-reason" className="sr">Reason</label>
         <select id="note-reason" className="select" value={reason} onChange={(e) => setReason(e.target.value as Reason | '')}>
