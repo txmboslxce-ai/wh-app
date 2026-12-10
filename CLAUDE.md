@@ -14,7 +14,7 @@ WH is Tim Dunn's own contact knowledge base and sales tool, growing into the ATS
 
 Do not confuse it with:
 
-- **Old WH** (crm.wessexhouse.ca, Supabase project `npfpubpqqsegukbpwyjr`, repo `wessex-house-crm`). Still in use for now. Leave it alone unless Tim asks. Moving data across is a separate, later job, and Tim does not want all the old contacts.
+- **Old WH** (crm.wessexhouse.ca, Supabase project `npfpubpqqsegukbpwyjr`, repo `wessex-house-crm`). Read-only archive since 10 Dec 2026. The good data was migrated (132 people chosen by Tim, their companies, notes, 8 open leads); everyone else stays there. Pull someone across one at a time only if Tim asks. Old people keep their old ids in the new database.
 - **BEACON** (visiwa.co). Unrelated to this app. Never mention WH or Wessex House there.
 
 ## Stack
@@ -86,6 +86,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 
 - Cloudflare build trigger (see Deploying).
 - Should candidate follow-up dates on job orders show on Today? Asked, not answered.
-- Data migration from old WH; calendar link; phone layout check.
-- Update the `use-wh` skill and the morning routine to use this app once Tim says it is settled.
+- Add Martha Gallagher (Brand-Nu Labs, Client) when Tim gives details.
+- Calendar link; phone layout check.
+- Switch the morning routine (`daily-desk`) to the new WH and retire the old `use-wh` skill.
 - Recommended: make the repo private.
