@@ -8,9 +8,9 @@ const LINKS: [string, string][] = [
   ['Today', '/'],
   ['People', '/people'],
   ['Companies', '/companies'],
+  ['Job orders', '/job-orders'],
   ['Leads', '/leads'],
   ['MPCs', '/mpcs'],
-  ['Job orders', '/job-orders'],
   ['Reports', '/reports'],
 ];
 
