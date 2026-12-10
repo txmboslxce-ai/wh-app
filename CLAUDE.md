@@ -40,14 +40,21 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 
 ## Data model
 
-- **people**: everyone. No separate contact and candidate tables. One `next_follow_up` date per person; empty means parked.
+- **people**: everyone. No separate contact and candidate tables. One `next_follow_up` date per person; empty means parked. `mpc_pitch` is the blurb used when marketing them.
 - **companies**, **leads** (open, won, closed), **job_orders** (open, on_hold, placed, closed).
+- **leads** carry the same knowledge fields as a job order, so a lead is the source of truth before a job order exists:
+  - `what_we_know` is the short box (it becomes the job order's Important notes).
+  - `full_brief`, `jd_text`, `jd_file_path`, `jd_file_name` work exactly as on job orders. Lead JD files sit under `leads/<lead id>/` in the `job-files` bucket.
+  - The lead panel has three tabs: Lead, Brief, Job description (`?open=<id>&tab=brief|jd`). `BriefBody` and `JdBody` in `JobPanels.tsx` serve both tables.
+- **lead_candidates**: potential candidates on a lead (person, `why`, `specced_on`). No `specced_on` means "To spec in". The Leads list shows "1 to spec in · 2 specced in" on the row.
+- **Winning a lead** copies what we know, the brief, the JD and the candidates to the new job order: specced in becomes `submitted`, to spec in becomes `identified`.
 - **job_orders** text fields:
   - `brief` is shown as **Important notes** at the top of the page: short, the things to have in front of you.
   - `full_brief` is the **Brief** side panel: markdown with fixed sections (template in `src/components/JobPanels.tsx`). Always the current picture; when it changes, also log a note saying what changed.
   - `jd_text` plus `jd_file_path` / `jd_file_name` are the **Job description** side panel. The file sits in the private storage bucket `job-files`; Claude can't open files there from the cloud, so `jd_text` must hold the JD's text.
   - Panels open with `?panel=brief` or `?panel=jd`, like the lead panel.
 - **tags**: on people, companies, leads and job orders (`person_tags`, `company_tags`, `lead_tags`, `job_order_tags`). Tags replace status columns and lists.
+- **MPCs**: a person tagged `MPC` is being marketed. There is no MPC table. Who they went to comes from notes with reason `mpc` and `about_person_id` set to the candidate (the log box picks the candidate from MPC-tagged people and copies their name into `reason_detail`). Removing the tag moves them to Past.
 - **lead_people**: who is on a lead; one person is `is_chasing`.
 - **job_order_candidates**: person, stage, `next_follow_up`. Stages, grouped into four phases (`PHASES` in `src/lib/data.ts`):
   - Sourcing: identified (going to contact), maybe (backup, not contacting yet), contacted (reached out, no reply yet)
@@ -59,7 +66,11 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
   - `kind`: call, voicemail, email, inmail, meeting, note. Calls and meetings count as connected automatically; a voicemail never does. An email or InMail counts as connected once marked replied (`connected = true`), either when logged or later with the "Mark replied" link on the note.
   - `reason`: lead, job_bd, mpc, flip, search, check_in. Lead and Search link the note to a lead or job order (`lead_id`, `job_order_id`) and copy the role into `reason_detail`. Job BD and MPC take free text in `reason_detail`.
   - Also `occurred_on`, `pinned`, `connected`.
+  - `connected_on` is the day the connect happened, set by a trigger: the note's own date for calls, meetings and messages logged as replied; today (Alberta) when a message is marked replied later. Reports count connects on this day.
+  - `created_by` is who logged it. Notes written through the Supabase connector have no signed-in user, so the `wh-app` skill must pass `created_by`.
 - View `person_contact`: last reached out and last connected per person.
+- Dates kept for reports, all set by triggers: `job_order_candidates.stage_changed_on` (last stage move; recorded, not shown yet) and `leads.status_changed_on` (won or closed day).
+- `people.created_by` and `leads.created_by` default to the signed-in user. Function `app_users()` lists the logins (id, email) for the Reports filter; it is deliberately callable by signed-in users only.
 
 ## How it behaves
 
@@ -69,6 +80,13 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - Notes on a company page combine the company's own notes with notes on its people.
 - Candidates: Pembroke candidates live in WH (job orders are the Pembroke ATS). LSS candidates stay in BEACON, which Claude never writes to without Tim's approval each time.
 - Search opens with Cmd+K and covers people, companies, tags and notes.
+- **MPCs page** (`/mpcs`): Marketing and Past tabs, same row format as Leads. The panel (`?open=<person id>`) has the pitch and the Marketed to list. "+ Market to someone" opens that person's page with the log box set to MPC and the candidate (`/people/<id>?mpc=<candidate id>`). "Add lead" on a reply opens Add lead with the hiring manager filled in and attaches the candidate to the new lead as specced in.
+- **Reports page** (`/reports`): all the maths is in `buildReport` in `src/lib/report.ts`, a plain function, so test it there.
+  - Outreach is calls, voicemails, emails and InMails. Reason Search is recruitment; everything else, including no reason, is BD.
+  - A connect is any note with `connected`, counted on `connected_on`.
+  - People added uses `people.created_at`. The 132 people migrated from the old WH were re-dated to their first note so they don't all count as added on 10 Dec 2026.
+  - Rows are read with `fetchAll` (`src/lib/fetchAll.ts`) because Supabase returns 1,000 rows at most per request.
+  - Chart colours `#3562A8` (BD) and `#C77F3A` (Recruitment) were checked for colour-blind separation; keep them.
 
 ## Design rules
 
@@ -85,6 +103,8 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 ## Not done yet
 
 - Cloudflare build trigger (see Deploying).
+- Reports: no daily target line yet (Tim hasn't given a number). Stage-move dates are recorded but nothing shows them.
+- Existing MPC notes from the old WH have no candidate linked, so they don't appear on the MPCs page.
 - Should candidate follow-up dates on job orders show on Today? Asked, not answered.
 - Add Martha Gallagher (Brand-Nu Labs, Client) when Tim gives details.
 - Calendar link; phone layout check.

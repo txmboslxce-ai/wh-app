@@ -29,7 +29,9 @@ export const BRIEF_TEMPLATE = `## The role and why it's open
 ## Ruled out and why
 `;
 
-type Job = { id: string; role: string; full_brief: string | null; jd_text: string | null; jd_file_path: string | null; jd_file_name: string | null };
+// A job order or a lead: both carry a brief and a job description in the same fields.
+export type DocTable = 'job_orders' | 'leads';
+type Doc = { id: string; role: string; full_brief: string | null; jd_text: string | null; jd_file_path: string | null; jd_file_name: string | null };
 
 function Shell({ title, sub, onClose, children }: { title: string; sub: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
@@ -85,49 +87,49 @@ function EditableText({ value, empty, startWith, onSave }: { value: string | nul
   );
 }
 
-export function BriefPanel({ job, onClose, onSaved }: { job: Job; onClose: () => void; onSaved: () => void }) {
+export function BriefBody({ table, doc, onSaved }: { table: DocTable; doc: Doc; onSaved: () => void }) {
   return (
-    <Shell title="Brief" sub={`${job.role}. Always the current picture; record changes as notes.`} onClose={onClose}>
-      <EditableText value={job.full_brief} startWith={BRIEF_TEMPLATE}
-        empty="No brief yet. Start one from the template, or ask Claude to draft it from the JD and intake call."
-        onSave={async (v) => { const { error } = await supabase.from('job_orders').update({ full_brief: v }).eq('id', job.id); if (!error) onSaved(); return error?.message || null; }} />
-    </Shell>
+    <EditableText value={doc.full_brief} startWith={BRIEF_TEMPLATE}
+      empty={table === 'leads'
+        ? 'No brief yet. Optional: start one when the client gives you detail, or ask Claude to draft it.'
+        : 'No brief yet. Start one from the template, or ask Claude to draft it from the JD and intake call.'}
+      onSave={async (v) => { const { error } = await supabase.from(table).update({ full_brief: v }).eq('id', doc.id); if (!error) onSaved(); return error?.message || null; }} />
   );
 }
 
-export function JdPanel({ job, onClose, onSaved }: { job: Job; onClose: () => void; onSaved: () => void }) {
+export function JdBody({ table, doc, onSaved }: { table: DocTable; doc: Doc; onSaved: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function upload(file: File) {
     setBusy(true); setError('');
-    const path = `${job.id}/${Date.now()}-${file.name.replace(/[^\w.\- ]+/g, '')}`;
+    const path = `${table === 'leads' ? 'leads/' : ''}${doc.id}/${Date.now()}-${file.name.replace(/[^\w.\- ]+/g, '')}`;
     const { error: e1 } = await supabase.storage.from('job-files').upload(path, file);
     if (e1) { setBusy(false); setError(e1.message); return; }
-    if (job.jd_file_path) await supabase.storage.from('job-files').remove([job.jd_file_path]);
-    const { error: e2 } = await supabase.from('job_orders').update({ jd_file_path: path, jd_file_name: file.name }).eq('id', job.id);
+    if (doc.jd_file_path) await supabase.storage.from('job-files').remove([doc.jd_file_path]);
+    const { error: e2 } = await supabase.from(table).update({ jd_file_path: path, jd_file_name: file.name }).eq('id', doc.id);
     setBusy(false);
     if (e2) setError(e2.message); else onSaved();
   }
   async function open() {
-    if (!job.jd_file_path) return;
-    const { data, error } = await supabase.storage.from('job-files').createSignedUrl(job.jd_file_path, 300);
+    if (!doc.jd_file_path) return;
+    const { data, error } = await supabase.storage.from('job-files').createSignedUrl(doc.jd_file_path, 300);
     if (error) setError(error.message); else window.open(data.signedUrl, '_blank', 'noopener');
   }
   async function removeFile() {
-    if (!job.jd_file_path || !confirm(`Remove ${job.jd_file_name}?`)) return;
+    if (!doc.jd_file_path || !confirm(`Remove ${doc.jd_file_name}?`)) return;
     setBusy(true);
-    await supabase.storage.from('job-files').remove([job.jd_file_path]);
-    const { error } = await supabase.from('job_orders').update({ jd_file_path: null, jd_file_name: null }).eq('id', job.id);
+    await supabase.storage.from('job-files').remove([doc.jd_file_path]);
+    const { error } = await supabase.from(table).update({ jd_file_path: null, jd_file_name: null }).eq('id', doc.id);
     setBusy(false);
     if (error) setError(error.message); else onSaved();
   }
 
   return (
-    <Shell title="Job description" sub={job.role} onClose={onClose}>
+    <>
       <section className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        {job.jd_file_path ? <>
-          <button className="btn-link strong" onClick={open}>{job.jd_file_name}</button>
+        {doc.jd_file_path ? <>
+          <button className="btn-link strong" onClick={open}>{doc.jd_file_name}</button>
           <span style={{ flex: 1 }} />
           <label className="btn-link small" style={{ cursor: 'pointer' }}>Replace<input type="file" hidden accept=".pdf,.doc,.docx,.txt" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
           <button className="btn-link small" onClick={removeFile} disabled={busy}>Remove</button>
@@ -139,8 +141,24 @@ export function JdPanel({ job, onClose, onSaved }: { job: Job; onClose: () => vo
       </section>
       {error && <div className="error">{error}</div>}
       <div className="tiny muted">The text below is what Claude reads, so keep it in step with the file.</div>
-      <EditableText value={job.jd_text} empty="No JD text yet. Paste it in, or ask Claude to add it from the file."
-        onSave={async (v) => { const { error } = await supabase.from('job_orders').update({ jd_text: v }).eq('id', job.id); if (!error) onSaved(); return error?.message || null; }} />
+      <EditableText value={doc.jd_text} empty="No JD text yet. Paste it in, or ask Claude to add it from the file."
+        onSave={async (v) => { const { error } = await supabase.from(table).update({ jd_text: v }).eq('id', doc.id); if (!error) onSaved(); return error?.message || null; }} />
+    </>
+  );
+}
+
+export function BriefPanel({ job, onClose, onSaved }: { job: Doc; onClose: () => void; onSaved: () => void }) {
+  return (
+    <Shell title="Brief" sub={`${job.role}. Always the current picture; record changes as notes.`} onClose={onClose}>
+      <BriefBody table="job_orders" doc={job} onSaved={onSaved} />
+    </Shell>
+  );
+}
+
+export function JdPanel({ job, onClose, onSaved }: { job: Doc; onClose: () => void; onSaved: () => void }) {
+  return (
+    <Shell title="Job description" sub={job.role} onClose={onClose}>
+      <JdBody table="job_orders" doc={job} onSaved={onSaved} />
     </Shell>
   );
 }

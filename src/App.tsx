@@ -13,6 +13,8 @@ import Company from './pages/Company';
 import Leads from './pages/Leads';
 import JobOrders from './pages/JobOrders';
 import JobOrder from './pages/JobOrder';
+import Mpcs from './pages/Mpcs';
+import Reports from './pages/Reports';
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -37,8 +39,10 @@ export default function App() {
           <Route path="/companies" element={<Companies />} />
           <Route path="/companies/:id" element={<Company />} />
           <Route path="/leads" element={<Leads />} />
+          <Route path="/mpcs" element={<Mpcs />} />
           <Route path="/job-orders" element={<JobOrders />} />
           <Route path="/job-orders/:id" element={<JobOrder />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="*" element={<Soon title="Not found" />} />
         </Route>
       </Routes>

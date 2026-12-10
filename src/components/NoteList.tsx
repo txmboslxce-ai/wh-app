@@ -78,7 +78,9 @@ export default function NoteList({ notes, showWho, onChanged }: { notes: Note[];
                       ? <span>· Lead: <Link to={`/leads?open=${n.lead_id}`}>{n.lead?.role || n.reason_detail || 'open'}</Link></span>
                       : n.reason === 'search' && n.job_order_id
                         ? <span>· Search: <Link to={`/job-orders/${n.job_order_id}`}>{n.reason_detail || 'open'}</Link></span>
-                        : n.reason && <span>· {REASON_LABEL[n.reason]}{n.reason_detail ? `: ${n.reason_detail}` : ''}</span>}
+                        : n.reason === 'mpc' && n.about_person_id
+                          ? <span>· MPC: <Link to={`/mpcs?open=${n.about_person_id}`}>{n.reason_detail || 'candidate'}</Link></span>
+                          : n.reason && <span>· {REASON_LABEL[n.reason]}{n.reason_detail ? `: ${n.reason_detail}` : ''}</span>}
                     {n.lead && n.reason !== 'lead' && <span>· re: <Link to={`/leads?open=${n.lead.id}`}>{n.lead.role}</Link></span>}
                     {n.pinned && <span>· Pinned</span>}
                     {REPLY_KINDS.includes(n.kind) && onChanged && (

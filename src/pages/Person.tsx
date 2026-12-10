@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PERSON_SELECT, toPerson } from '../lib/people';
 import { companyIdFor, companyNames } from '../lib/companies';
@@ -13,6 +13,7 @@ type LeadRef = { id: string; role: string; status: string };
 
 export default function Person() {
   const { id = '' } = useParams();
+  const [params] = useSearchParams();
   const [p, setP] = useState<P | null>(null);
   const [contact, setContact] = useState<Contact | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -111,7 +112,7 @@ export default function Person() {
       </div>
 
       {error && <div className="error">{error}</div>}
-      <LogBox personId={p.id} lastReason={lastReason} lastLinkId={lastWhy?.lead_id || lastWhy?.job_order_id || null} onSaved={load} />
+      <LogBox key={p.id} personId={p.id} lastReason={lastReason} lastLinkId={lastWhy?.lead_id || lastWhy?.job_order_id || null} startMpc={params.get('mpc')} onSaved={load} />
       <NoteList notes={notes} onChanged={load} />
 
       {editing && <EditPerson person={p} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}

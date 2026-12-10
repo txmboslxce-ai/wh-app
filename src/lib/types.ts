@@ -41,6 +41,8 @@ export type Note = {
   lead_id: string | null;
   job_order_id: string | null;
   about_person_id: string | null;
+  connected_on?: string | null;
+  created_by?: string | null;
   created_at: string;
   person?: { id: string; full_name: string } | null;
   lead?: { id: string; role: string } | null;

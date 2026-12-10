@@ -9,7 +9,9 @@ const LINKS: [string, string][] = [
   ['People', '/people'],
   ['Companies', '/companies'],
   ['Leads', '/leads'],
+  ['MPCs', '/mpcs'],
   ['Job orders', '/job-orders'],
+  ['Reports', '/reports'],
 ];
 
 export default function Layout({ email }: { email: string }) {
