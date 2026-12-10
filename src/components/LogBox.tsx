@@ -76,6 +76,11 @@ export default function LogBox({ personId, lastReason, lastLinkId, onSaved }: {
       lead_id: lead?.id || null, job_order_id: job?.id || null, connected: replied,
     });
     if (e1) { setSaving(false); setError(e1.message); return; }
+    // Reaching out about a search puts the person on it as Contacted (or moves them up from Identified or Maybe).
+    if (job && kind !== 'note' && kind !== 'meeting') {
+      await supabase.from('job_order_candidates').upsert({ job_order_id: job.id, person_id: personId, stage: 'contacted' }, { onConflict: 'job_order_id,person_id', ignoreDuplicates: true });
+      await supabase.from('job_order_candidates').update({ stage: 'contacted' }).eq('job_order_id', job.id).eq('person_id', personId).in('stage', ['identified', 'maybe']);
+    }
     const { error: e2 } = await supabase.from('people').update({ next_follow_up: resolveFollowUp(fu, picked) }).eq('id', personId);
     setSaving(false);
     if (e2) { setError(e2.message); return; }

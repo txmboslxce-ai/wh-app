@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { JOB_STATUS_LABEL } from '../lib/data';
+import { JOB_STATUS_LABEL, PHASES, phaseOf, type Stage } from '../lib/data';
 import { companyIdFor, companyNames } from '../lib/companies';
 import { fmtDay, isOverdue } from '../lib/dates';
 import { tagsOf, type Tag } from '../lib/types';
@@ -13,7 +13,8 @@ type Row = {
   id: string; role: string; status: string; client_follow_up: string | null; client_follow_up_reason: string | null;
   company: { name: string } | null; contact: { id: string; full_name: string } | null; tags: Tag[]; stages: Record<string, number>;
 };
-const COUNT_STAGES: [string, string][] = [['longlist', 'Longlist'], ['submitted', 'Submitted'], ['interviewing', 'Interview'], ['offer', 'Offer']];
+// Counts by phase; Closed is left out of the list view.
+const COUNT_STAGES: [string, string][] = PHASES.filter((p) => p.key !== 'closed').map((p) => [p.key, p.label]);
 
 export default function JobOrders() {
   const [rows, setRows] = useState<Row[]>([]);
@@ -30,7 +31,7 @@ export default function JobOrders() {
         if (error) setError(error.message);
         setRows(((data || []) as any[]).map((j) => {
           const stages: Record<string, number> = {};
-          (j.job_order_candidates || []).forEach((c: any) => { stages[c.stage] = (stages[c.stage] || 0) + 1; });
+          (j.job_order_candidates || []).forEach((c: any) => { const k = phaseOf(c.stage as Stage); stages[k] = (stages[k] || 0) + 1; });
           return { ...j, tags: tagsOf(j.job_order_tags), stages };
         }));
         setLoading(false);
@@ -52,7 +53,7 @@ export default function JobOrders() {
         <div className="card table">
           <div className="thead" style={{ alignItems: 'flex-end' }}>
             <span style={{ flex: '1.6 1 0', minWidth: 0 }}>Job order</span><span className="cell-tags">Tags</span>
-            {COUNT_STAGES.map(([, l]) => <span key={l} style={{ width: 64, textAlign: 'right' }}>{l}</span>)}
+            {COUNT_STAGES.map(([, l]) => <span key={l} style={{ width: 84, textAlign: 'right' }}>{l}</span>)}
             <span style={{ width: 124 }}>Next follow-up</span>
           </div>
           {shown.map((j) => (
@@ -62,7 +63,7 @@ export default function JobOrders() {
                 <div className="tiny muted">{j.company?.name}{j.contact && <> · <Link to={`/people/${j.contact.id}`}>{j.contact.full_name}</Link></>}</div>
               </div>
               <div className="cell-tags">{j.tags.map((t) => <span key={t.id} className="chip sm">{t.name}</span>)}</div>
-              {COUNT_STAGES.map(([k]) => <span key={k} className="small" style={{ width: 64, textAlign: 'right', color: j.stages[k] ? 'var(--ink)' : 'var(--ghost)' }}>{j.stages[k] || 0}</span>)}
+              {COUNT_STAGES.map(([k]) => <span key={k} className="small" style={{ width: 84, textAlign: 'right', color: j.stages[k] ? 'var(--ink)' : 'var(--ghost)' }}>{j.stages[k] || 0}</span>)}
               <div style={{ width: 124 }}>
                 <div className={'small' + (isOverdue(j.client_follow_up) ? ' warn' : ' strong')}>{j.client_follow_up ? fmtDay(j.client_follow_up) : <span className="faint" style={{ fontWeight: 400 }}>None</span>}</div>
                 <div className={'tiny' + (isOverdue(j.client_follow_up) ? ' warn' : ' muted')} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

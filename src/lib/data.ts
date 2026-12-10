@@ -24,9 +24,23 @@ export function chasing(l: LeadRow) {
   return (l.people.find((p) => p.is_chasing) || l.people[0])?.person || null;
 }
 
-export const STAGES = ['longlist', 'submitted', 'interviewing', 'offer', 'placed', 'rejected'] as const;
+export const STAGES = [
+  'identified', 'maybe', 'contacted', 'screening', 'shortlist',
+  'submitted', 'interviewing', 'offer', 'placed',
+  'declined', 'not_progressed', 'rejected',
+] as const;
 export type Stage = typeof STAGES[number];
 export const STAGE_LABEL: Record<Stage, string> = {
-  longlist: 'Longlist', submitted: 'Submitted', interviewing: 'Interviewing', offer: 'Offer', placed: 'Placed', rejected: 'Rejected',
+  identified: 'Identified', maybe: 'Maybe', contacted: 'Contacted', screening: 'Screening', shortlist: 'Shortlist',
+  submitted: 'Submitted', interviewing: 'Interviewing', offer: 'Offer', placed: 'Placed',
+  declined: 'Declined', not_progressed: 'Not progressed', rejected: 'Rejected',
 };
+// Stages are grouped into four phases for tabs, dropdowns and counts.
+export const PHASES: { key: string; label: string; stages: Stage[] }[] = [
+  { key: 'sourcing', label: 'Sourcing', stages: ['identified', 'maybe', 'contacted'] },
+  { key: 'screening', label: 'Screening', stages: ['screening', 'shortlist'] },
+  { key: 'client', label: 'With client', stages: ['submitted', 'interviewing', 'offer', 'placed'] },
+  { key: 'closed', label: 'Closed', stages: ['declined', 'not_progressed', 'rejected'] },
+];
+export const phaseOf = (s: Stage) => PHASES.find((p) => p.stages.includes(s))!.key;
 export const JOB_STATUS_LABEL: Record<string, string> = { open: 'Open', on_hold: 'On hold', placed: 'Placed', closed: 'Closed' };

@@ -44,7 +44,12 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - **companies**, **leads** (open, won, closed), **job_orders** (open, on_hold, placed, closed).
 - **tags**: on people, companies, leads and job orders (`person_tags`, `company_tags`, `lead_tags`, `job_order_tags`). Tags replace status columns and lists.
 - **lead_people**: who is on a lead; one person is `is_chasing`.
-- **job_order_candidates**: person, stage (longlist, submitted, interviewing, offer, placed, rejected), `next_follow_up`.
+- **job_order_candidates**: person, stage, `next_follow_up`. Stages, grouped into four phases (`PHASES` in `src/lib/data.ts`):
+  - Sourcing: identified (going to contact), maybe (backup, not contacting yet), contacted (reached out, no reply yet)
+  - Screening: screening (interested, we're interviewing), shortlist (would put forward, not sent yet)
+  - With client: submitted, interviewing, offer, placed
+  - Closed: declined (candidate said no), not_progressed (we said no), rejected (client said no)
+  - Logging a call, voicemail, email or InMail with reason Search puts the person on that job order as contacted, or moves them up from identified or maybe.
 - **notes**: the only log, written by people (no system entries).
   - `kind`: call, voicemail, email, inmail, meeting, note. Calls and meetings count as connected automatically; a voicemail never does. An email or InMail counts as connected once marked replied (`connected = true`), either when logged or later with the "Mark replied" link on the note.
   - `reason`: lead, job_bd, mpc, flip, search, check_in. Lead and Search link the note to a lead or job order (`lead_id`, `job_order_id`) and copy the role into `reason_detail`. Job BD and MPC take free text in `reason_detail`.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { JOB_STATUS_LABEL, STAGES, STAGE_LABEL, type Stage } from '../lib/data';
+import { JOB_STATUS_LABEL, PHASES, STAGES, STAGE_LABEL, phaseOf, type Stage } from '../lib/data';
 import { companyIdFor } from '../lib/companies';
 import { fmtShort, isOverdue, todayISO } from '../lib/dates';
 import { KIND_LABEL, tagsOf, type Note, type Tag } from '../lib/types';
@@ -24,7 +24,7 @@ export default function JobOrder() {
   const [cands, setCands] = useState<Cand[]>([]);
   const [last, setLast] = useState<Record<string, Note>>({});
   const [notes, setNotes] = useState<Note[]>([]);
-  const [tab, setTab] = useState('active');
+  const [picked, setTab] = useState('');
   const [brief, setBrief] = useState('');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -58,11 +58,11 @@ export default function JobOrder() {
 
   if (!job) return <div className="wrap">{error ? <div className="error">{error}</div> : <span className="small muted">Loading…</span>}</div>;
 
-  const active = (c: Cand) => c.stage !== 'rejected' && c.stage !== 'placed';
-  const tabs = [{ key: 'active', label: 'Active', count: cands.filter(active).length },
-    ...STAGES.map((s) => ({ key: s, label: STAGE_LABEL[s], count: cands.filter((c) => c.stage === s).length })).filter((t) => t.count > 0 || ['longlist', 'submitted', 'interviewing'].includes(t.key))];
-  const order = (s: Stage) => ['offer', 'interviewing', 'submitted', 'longlist', 'placed', 'rejected'].indexOf(s);
-  const shown = cands.filter((c) => (tab === 'active' ? active(c) : c.stage === tab)).sort((a, b) => order(a.stage) - order(b.stage) || a.person.full_name.localeCompare(b.person.full_name));
+  // Open on the furthest phase that has anyone in it, unless a tab was picked.
+  const tab = picked || ['client', 'screening', 'sourcing'].find((k) => cands.some((c) => phaseOf(c.stage) === k)) || 'sourcing';
+  const tabs = PHASES.map((p) => ({ key: p.key, label: p.label, count: cands.filter((c) => phaseOf(c.stage) === p.key).length }));
+  const order = (s: Stage) => -STAGES.indexOf(s); // furthest along first
+  const shown = cands.filter((c) => phaseOf(c.stage) === tab).sort((a, b) => order(a.stage) - order(b.stage) || a.person.full_name.localeCompare(b.person.full_name));
   const late = isOverdue(job.client_follow_up);
 
   return (
@@ -109,17 +109,17 @@ export default function JobOrder() {
         {adding && <div className="card" style={{ padding: 12 }}><PersonPicker placeholder="Search people to add" exclude={cands.map((c) => c.person_id)}
           onPick={(p) => run(supabase.from('job_order_candidates').insert({ job_order_id: id, person_id: p.id }))} /></div>}
         <Tabs items={tabs} value={tab} onChange={setTab} />
-        {shown.length === 0 ? <div className="empty">No candidates at this stage.</div> : (
+        {shown.length === 0 ? <div className="empty">No candidates here.</div> : (
           <div className="card table">
-            <div className="thead"><span className="cell-main">Candidate</span><span style={{ width: 128 }}>Stage</span><span style={{ width: 104 }}>Last action</span><span style={{ width: 140 }}>Follow-up</span><span style={{ width: 52 }} /></div>
+            <div className="thead"><span className="cell-main">Candidate</span><span style={{ width: 140 }}>Stage</span><span style={{ width: 104 }}>Last action</span><span style={{ width: 140 }}>Follow-up</span><span style={{ width: 52 }} /></div>
             {shown.map((c) => {
               const l = last[c.person_id];
               return (
                 <div key={c.person_id} className="trow">
                   <div className="cell-main"><Link to={`/people/${c.person.id}`} style={{ fontWeight: 600 }}>{c.person.full_name}</Link>
                     <span className="small muted"> · {[c.person.title, c.person.company?.name].filter(Boolean).join(', ')}</span></div>
-                  <select aria-label="Stage" className="select" style={{ width: 128 }} value={c.stage} onChange={(e) => updCand(c.person_id, { stage: e.target.value })}>
-                    {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+                  <select aria-label="Stage" className="select" style={{ width: 140 }} value={c.stage} onChange={(e) => updCand(c.person_id, { stage: e.target.value })}>
+                    {PHASES.map((p) => <optgroup key={p.key} label={p.label}>{p.stages.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</optgroup>)}
                   </select>
                   <span className="tiny faint" style={{ width: 104 }}>{l ? `${KIND_LABEL[l.kind]} ${fmtShort(l.occurred_on)}` : 'Nothing logged'}</span>
                   <input type="date" aria-label="Candidate follow-up" className="select" style={{ width: 140, color: isOverdue(c.next_follow_up) ? 'var(--warn)' : undefined }}
