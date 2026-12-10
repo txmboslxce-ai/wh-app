@@ -138,3 +138,10 @@ h2 { font-size: 18px; }
 .hit { display: flex; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 8px; color: var(--ink); }
 .hit:hover, .hit.on { background: var(--chip); text-decoration: none; }
 .error { color: var(--warn); font-size: 13px; }
+
+.panel.wide { width: min(720px, 100%); }
+.md { display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.md h3 { font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; color: var(--navy); margin: 10px 0 0; }
+.md h3:first-child { margin-top: 0; }
+.md p { margin: 0; }
+.md ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }

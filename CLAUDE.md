@@ -42,6 +42,11 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 
 - **people**: everyone. No separate contact and candidate tables. One `next_follow_up` date per person; empty means parked.
 - **companies**, **leads** (open, won, closed), **job_orders** (open, on_hold, placed, closed).
+- **job_orders** text fields:
+  - `brief` is shown as **Important notes** at the top of the page: short, the things to have in front of you.
+  - `full_brief` is the **Brief** side panel: markdown with fixed sections (template in `src/components/JobPanels.tsx`). Always the current picture; when it changes, also log a note saying what changed.
+  - `jd_text` plus `jd_file_path` / `jd_file_name` are the **Job description** side panel. The file sits in the private storage bucket `job-files`; Claude can't open files there from the cloud, so `jd_text` must hold the JD's text.
+  - Panels open with `?panel=brief` or `?panel=jd`, like the lead panel.
 - **tags**: on people, companies, leads and job orders (`person_tags`, `company_tags`, `lead_tags`, `job_order_tags`). Tags replace status columns and lists.
 - **lead_people**: who is on a lead; one person is `is_chasing`.
 - **job_order_candidates**: person, stage, `next_follow_up`. Stages, grouped into four phases (`PHASES` in `src/lib/data.ts`):

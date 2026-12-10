@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { JOB_STATUS_LABEL, PHASES, STAGES, STAGE_LABEL, phaseOf, type Stage } from '../lib/data';
 import { companyIdFor } from '../lib/companies';
@@ -10,10 +10,11 @@ import TagEditor from '../components/TagEditor';
 import PersonPicker from '../components/PersonPicker';
 import Dialog from '../components/Dialog';
 import NoteList from '../components/NoteList';
+import { BriefPanel, JdPanel } from '../components/JobPanels';
 
 type Job = {
   id: string; role: string; status: string; location: string | null; fee: string | null; fee_note: string | null; salary: string | null; salary_note: string | null;
-  brief: string | null; client_follow_up: string | null; client_follow_up_reason: string | null; opened_on: string;
+  brief: string | null; full_brief: string | null; jd_text: string | null; jd_file_path: string | null; jd_file_name: string | null; client_follow_up: string | null; client_follow_up_reason: string | null; opened_on: string;
   company: { id: string; name: string } | null; contact: { id: string; full_name: string; title: string | null } | null; tags: Tag[];
 };
 type Cand = { person_id: string; stage: Stage; next_follow_up: string | null; person: { id: string; full_name: string; title: string | null; company: { name: string } | null } };
@@ -30,6 +31,9 @@ export default function JobOrder() {
   const [editing, setEditing] = useState(false);
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
+  const [params, setParams] = useSearchParams();
+  const panel = params.get('panel');
+  const openPanel = (p: string | null) => setParams(p ? { panel: p } : {}, { replace: true });
 
   const load = useCallback(async () => {
     const [j, c, n] = await Promise.all([
@@ -78,6 +82,10 @@ export default function JobOrder() {
         </div>
         <div className="muted">{job.company && <Link to={`/companies/${job.company.id}`}>{job.company.name}</Link>}{job.location && ` · ${job.location}`} · opened {fmtShort(job.opened_on)}</div>
         <TagEditor target={{ table: 'job_order_tags', column: 'job_order_id', id: job.id }} tags={job.tags} onChange={(tags) => setJob({ ...job, tags })} />
+        <div className="row" style={{ gap: 8, marginTop: 6 }}>
+          <button className="btn-ghost" onClick={() => openPanel('brief')}>Brief{!job.full_brief && <span className="faint"> · empty</span>}</button>
+          <button className="btn-ghost" onClick={() => openPanel('jd')}>Job description{!job.jd_text && !job.jd_file_path && <span className="faint"> · empty</span>}</button>
+        </div>
       </header>
 
       <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', overflow: 'hidden' }}>
@@ -97,9 +105,9 @@ export default function JobOrder() {
         <section style={{ padding: '12px 16px' }}><div className="tiny muted">Salary</div><div className="strong">{job.salary || '—'}</div>{job.salary_note && <div className="tiny muted">{job.salary_note}</div>}</section>
       </div>
 
-      <section aria-label="Brief" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h2>Brief</h2>
-        <textarea aria-label="Brief" className="input" style={{ minHeight: 100, resize: 'vertical' }} placeholder="What the client wants" value={brief}
+      <section aria-label="Important notes" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <h2>Important notes</h2>
+        <textarea aria-label="Important notes" className="input" style={{ minHeight: 72, resize: 'vertical' }} placeholder="What you need in front of you: deal-breakers, client quirks, deadlines" value={brief}
           onChange={(e) => setBrief(e.target.value)} onBlur={() => brief !== (job.brief || '') && upd({ brief: brief || null })} />
       </section>
 
@@ -143,6 +151,8 @@ export default function JobOrder() {
       </section>
       {error && <div className="error">{error}</div>}
       {editing && <EditJob job={job} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
+      {panel === 'brief' && <BriefPanel job={job} onClose={() => openPanel(null)} onSaved={load} />}
+      {panel === 'jd' && <JdPanel job={job} onClose={() => openPanel(null)} onSaved={load} />}
     </div>
   );
 }
