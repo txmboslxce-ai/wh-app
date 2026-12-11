@@ -38,11 +38,13 @@ export default function Layout({ email }: { email: string }) {
           Search people, notes, tags <kbd>⌘K</kbd>
         </button>
         <button className="add" onClick={() => setAdding(true)}>+ Add</button>
-        {LINKS.map(([label, to]) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            {label}
-          </NavLink>
-        ))}
+        <div className="links">
+          {LINKS.map(([label, to]) => (
+            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+              {label}
+            </NavLink>
+          ))}
+        </div>
         <div className="spacer" />
         <div className="me">
           {email} · <button onClick={() => supabase.auth.signOut().then(() => navigate('/'))}>Sign out</button>

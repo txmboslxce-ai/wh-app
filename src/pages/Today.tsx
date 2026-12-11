@@ -96,7 +96,7 @@ export default function Today() {
                 : last?.reason ? `${REASON_LABEL[last.reason]}${last.reason_detail ? ` · ${last.reason_detail}` : ''}` : '';
               return (
                 <div key={p.id} style={{ borderBottom: '1px solid var(--line-soft)' }}>
-                  <div className="trow" style={{ borderBottom: 0 }}>
+                  <div className="trow today" style={{ borderBottom: 0 }}>
                     <div style={{ flex: '1.3 1 0', minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       <Link to={`/people/${p.id}`} style={{ fontWeight: 600 }}>{p.full_name}</Link>
                       {p.company && <span className="small"> · {p.company.name}</span>}
@@ -113,7 +113,7 @@ export default function Today() {
                     <span className={'tiny' + (late ? ' warn' : ' muted')} style={{ width: 92, textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {late ? `Overdue · ${fmtDay(p.next_follow_up)}` : 'Due today'}
                     </span>
-                    <div className="row" style={{ width: 168, gap: 6, justifyContent: 'flex-end' }}>
+                    <div className="row acts" style={{ width: 168, gap: 6, justifyContent: 'flex-end' }}>
                       <button className="btn" onClick={() => setOpen(open === p.id ? null : p.id)}>{open === p.id ? 'Close' : 'Log'}</button>
                       <select aria-label="Snooze" className="select" value="" onChange={(e) => snooze(p.id, e.target.value)}>
                         <option value="">Snooze</option><option value="tomorrow">Tomorrow</option><option value="week">Next week</option>

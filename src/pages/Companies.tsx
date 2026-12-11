@@ -83,11 +83,11 @@ export default function Companies() {
                 <div className="cell-main"><Link to={`/companies/${r.id}`} style={{ fontWeight: 600 }}>{r.name}</Link>
                   {r.location && <span className="small faint"> · {r.location}</span>}</div>
                 <div className="cell-tags">{r.tags.map((t) => <span key={t.id} className="chip sm">{t.name}</span>)}</div>
-                <span className="small" style={{ width: 52, textAlign: 'right' }}>{r.people}</span>
-                <span className="small" style={{ width: 44, textAlign: 'right' }}>{r.leads}</span>
-                <span className="small" style={{ width: 92, color: r.last ? 'var(--ink-2)' : 'var(--ghost)' }}>{r.last ? fmtShort(r.last) : 'Never'}</span>
+                <span className="small" style={{ width: 52, textAlign: 'right' }}>{r.people}<span className="m-only">{r.people === 1 ? ' person' : ' people'}</span></span>
+                <span className="small" style={{ width: 44, textAlign: 'right' }}>{r.leads}<span className="m-only">{r.leads === 1 ? ' lead' : ' leads'}</span></span>
+                <span className="small" style={{ width: 92, color: r.last ? 'var(--ink-2)' : 'var(--ghost)' }}><span className="m-only">Last </span>{r.last ? fmtShort(r.last) : 'Never'}</span>
                 <span className={'small' + (isOverdue(r.next) ? ' warn' : '')} style={{ width: 112, ...(r.next ? (isOverdue(r.next) ? {} : { fontWeight: 600, color: 'var(--navy)' }) : { color: 'var(--ghost)' }) }}>
-                  {r.next ? fmtDay(r.next) : 'None'}</span>
+                  <span className="m-only">Next </span>{r.next ? fmtDay(r.next) : 'None'}</span>
               </div>
             ))}
             <div className="tfoot">{shown.length} {shown.length === 1 ? 'company' : 'companies'}</div>

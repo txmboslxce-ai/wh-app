@@ -123,7 +123,7 @@ export default function JobOrder() {
             {shown.map((c) => {
               const l = last[c.person_id];
               return (
-                <div key={c.person_id} className="trow">
+                <div key={c.person_id} className="trow cand">
                   <div className="cell-main"><Link to={`/people/${c.person.id}`} style={{ fontWeight: 600 }}>{c.person.full_name}</Link>
                     <span className="small muted"> · {[c.person.title, c.person.company?.name].filter(Boolean).join(', ')}</span></div>
                   <select aria-label="Stage" className="select" style={{ width: 140 }} value={c.stage} onChange={(e) => updCand(c.person_id, { stage: e.target.value })}>

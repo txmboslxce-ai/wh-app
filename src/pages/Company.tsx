@@ -128,8 +128,8 @@ export default function Company() {
                   <div className="cell-main"><Link to={`/people/${p.id}`} style={{ fontWeight: 600 }}>{p.full_name}</Link>
                     {tag && <span className="chip sm" style={{ marginLeft: 6 }}>{tag.name}</span>}
                     {p.title && <span className="small faint"> · {p.title}</span>}</div>
-                  <span className="small" style={{ width: 100, color: last ? 'var(--ink-2)' : 'var(--ghost)' }}>{last ? fmtShort(last) : 'Never'}</span>
-                  <span className={'small' + (isOverdue(p.next_follow_up) ? ' warn' : '')} style={{ width: 112, ...(p.next_follow_up ? {} : { color: 'var(--ghost)' }) }}>{p.next_follow_up ? fmtDay(p.next_follow_up) : 'None'}</span>
+                  <span className="small" style={{ width: 100, color: last ? 'var(--ink-2)' : 'var(--ghost)' }}><span className="m-only">Last </span>{last ? fmtShort(last) : 'Never'}</span>
+                  <span className={'small' + (isOverdue(p.next_follow_up) ? ' warn' : '')} style={{ width: 112, ...(p.next_follow_up ? {} : { color: 'var(--ghost)' }) }}><span className="m-only">Next </span>{p.next_follow_up ? fmtDay(p.next_follow_up) : 'None'}</span>
                 </div>
               );
             })}

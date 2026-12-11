@@ -105,10 +105,10 @@ export default function Mpcs() {
                   {m.mpc_pitch && <div className="tiny muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.mpc_pitch}</div>}
                 </div>
                 <span className="small" style={{ width: 150 }}>{ss.length ? sentLabel(ss) : <span className="warn">Not marketed yet</span>}</span>
-                <span className="small" style={{ width: 100 }}>{ss.length ? `${fmtShort(ss[0].occurred_on)}, ${KIND_LABEL[ss[0].kind].toLowerCase()}` : <span className="faint">Never</span>}</span>
+                <span className="small" style={{ width: 100 }}><span className="m-only faint">Last </span>{ss.length ? `${fmtShort(ss[0].occurred_on)}, ${KIND_LABEL[ss[0].kind].toLowerCase()}` : <span className="faint">Never</span>}</span>
                 <span style={{ width: 130 }}>
                   {m.next_follow_up ? (
-                    <span className={'small' + (isOverdue(m.next_follow_up) ? ' warn' : ' strong')}>{fmtDay(m.next_follow_up)}{isOverdue(m.next_follow_up) ? ' · overdue' : ''}</span>
+                    <span className={'small' + (isOverdue(m.next_follow_up) ? ' warn' : ' strong')}><span className="m-only">Next </span>{fmtDay(m.next_follow_up)}{isOverdue(m.next_follow_up) ? ' · overdue' : ''}</span>
                   ) : m.active ? (
                     <select aria-label="Set a follow-up date" className="select" style={{ borderColor: 'var(--warn)', color: 'var(--warn)', fontWeight: 600 }} value=""
                       onChange={(e) => setDate(m.id, e.target.value)}>

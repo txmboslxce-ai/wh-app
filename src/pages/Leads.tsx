@@ -70,10 +70,10 @@ export default function Leads() {
                       {cs.text && <span className={cs.todo ? 'warn' : 'strong'}>{cs.text}</span>}{cs.text && l.what_we_know && ' · '}{l.what_we_know}</div>}
                   </div>
                   <span className="small" style={{ width: 150 }}>{p ? <Link to={`/people/${p.id}`}>{p.full_name}</Link> : <span className="faint">No person</span>}</span>
-                  <span className="small" style={{ width: 100 }}>{c?.last_reached_out ? `${fmtShort(c.last_reached_out)}, ${KIND_LABEL[c.last_reached_out_kind!].toLowerCase()}` : <span className="faint">Never</span>}</span>
+                  <span className="small" style={{ width: 100 }}><span className="m-only faint">Last </span>{c?.last_reached_out ? `${fmtShort(c.last_reached_out)}, ${KIND_LABEL[c.last_reached_out_kind!].toLowerCase()}` : <span className="faint">Never</span>}</span>
                   <span style={{ width: 130 }}>
                     {dated && p?.next_follow_up ? (
-                      <span className={'small' + (isOverdue(p.next_follow_up) ? ' warn' : ' strong')}>{fmtDay(p.next_follow_up)}{isOverdue(p.next_follow_up) ? ' · overdue' : ''}</span>
+                      <span className={'small' + (isOverdue(p.next_follow_up) ? ' warn' : ' strong')}><span className="m-only">Next </span>{fmtDay(p.next_follow_up)}{isOverdue(p.next_follow_up) ? ' · overdue' : ''}</span>
                     ) : p ? (
                       <select aria-label="Set a follow-up date" className="select" style={{ borderColor: 'var(--warn)', color: 'var(--warn)', fontWeight: 600 }} value=""
                         onChange={(e) => setDate(p.id, e.target.value)}>

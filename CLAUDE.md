@@ -93,6 +93,7 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - Navy `#0F2038`, cream `#F5F0E8`, page `#FAF8F4`. Source Serif 4 for headings, Inter for body.
 - Tab underlines, single-line table rows, cards. Keep pages calm: Tim has pushed back on depth and clutter more than once.
 - Reuse the classes in `src/styles.css` before adding new ones.
+- **Phone layout** lives in one block at the end of `src/styles.css` (`@media (max-width: 760px)`), so the desktop never changes when it does. On phones: the nav is a top bar with the page links scrolling sideways, tabs scroll instead of wrapping, table headers are hidden and each `.trow` stacks (first cell on its own line, the rest flow underneath), and inputs are 16px so iPhone doesn't zoom. Because headers are hidden, put a short label in a `<span className="m-only">` (only shown on phones), e.g. "Last 5 Dec", "Next Fri 11 Dec". Check new pages at 390px wide.
 
 ## Working with Tim
 
@@ -107,6 +108,6 @@ Push to `main`. As of 9 Dec 2026, pushes do **not** start a Cloudflare build on 
 - Existing MPC notes from the old WH have no candidate linked, so they don't appear on the MPCs page.
 - Should candidate follow-up dates on job orders show on Today? Asked, not answered.
 - Add Martha Gallagher (Brand-Nu Labs, Client) when Tim gives details.
-- Calendar link; phone layout check.
+- Calendar link. No way to sign out on a phone yet (the sign-out link is hidden there, as before).
 - Switch the morning routine (`daily-desk`) to the new WH and retire the old `use-wh` skill.
 - Recommended: make the repo private.

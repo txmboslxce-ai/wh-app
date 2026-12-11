@@ -90,9 +90,9 @@ export default function People() {
                     {p.title && <span className="small faint"> · {p.title}</span>}
                   </div>
                   <div className="cell-tags">{p.tags.map((t) => <span key={t.id} className="chip sm">{t.name}</span>)}</div>
-                  <span className="small" style={{ width: 92, color: last ? 'var(--ink-2)' : 'var(--ghost)' }}>{last ? fmtShort(last) : 'Never'}</span>
+                  <span className="small" style={{ width: 92, color: last ? 'var(--ink-2)' : 'var(--ghost)' }}><span className="m-only">Last </span>{last ? fmtShort(last) : 'Never'}</span>
                   <span className={'small' + (late ? ' warn' : '')} style={{ width: 112, whiteSpace: 'nowrap', ...(p.next_follow_up ? (late ? {} : { fontWeight: 600, color: 'var(--navy)' }) : { color: 'var(--ghost)' }) }}>
-                    {p.next_follow_up ? fmtDay(p.next_follow_up) : 'None'}
+                    <span className="m-only">Next </span>{p.next_follow_up ? fmtDay(p.next_follow_up) : 'None'}
                   </span>
                 </div>
               );

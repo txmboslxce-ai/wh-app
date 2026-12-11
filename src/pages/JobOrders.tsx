@@ -63,9 +63,9 @@ export default function JobOrders() {
                 <div className="tiny muted">{j.company?.name}{j.contact && <> · <Link to={`/people/${j.contact.id}`}>{j.contact.full_name}</Link></>}</div>
               </div>
               <div className="cell-tags">{j.tags.map((t) => <span key={t.id} className="chip sm">{t.name}</span>)}</div>
-              {COUNT_STAGES.map(([k]) => <span key={k} className="small" style={{ width: 84, textAlign: 'right', color: j.stages[k] ? 'var(--ink)' : 'var(--ghost)' }}>{j.stages[k] || 0}</span>)}
+              {COUNT_STAGES.map(([k, l]) => <span key={k} className="small" style={{ width: 84, textAlign: 'right', color: j.stages[k] ? 'var(--ink)' : 'var(--ghost)' }}><span className="m-only faint">{l} </span>{j.stages[k] || 0}</span>)}
               <div style={{ width: 124 }}>
-                <div className={'small' + (isOverdue(j.client_follow_up) ? ' warn' : ' strong')}>{j.client_follow_up ? fmtDay(j.client_follow_up) : <span className="faint" style={{ fontWeight: 400 }}>None</span>}</div>
+                <div className={'small' + (isOverdue(j.client_follow_up) ? ' warn' : ' strong')}><span className="m-only">Next </span>{j.client_follow_up ? fmtDay(j.client_follow_up) : <span className="faint" style={{ fontWeight: 400 }}>None</span>}</div>
                 <div className={'tiny' + (isOverdue(j.client_follow_up) ? ' warn' : ' muted')} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {isOverdue(j.client_follow_up) ? 'Overdue' : j.client_follow_up_reason}</div>
               </div>

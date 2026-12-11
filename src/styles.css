@@ -48,15 +48,8 @@ h2 { font-size: 18px; }
 .main { flex: 1; min-width: 0; padding: 20px 32px 48px; }
 .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 .wrap.narrow { max-width: 860px; }
-@media (max-width: 760px) {
-  .shell { flex-direction: column; }
-  .nav { position: static; height: auto; flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px; }
-  .nav .brand { padding: 0 8px; }
-  .nav .add, .nav .search { margin: 0; }
-  .nav .spacer, .nav .me { display: none; }
-  .main { padding: 16px; }
-}
-
+.nav .links { display: flex; flex-direction: column; gap: 6px; }
+.m-only { display: none; }
 /* Bits */
 .row { display: flex; align-items: center; gap: 12px; }
 .between { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
@@ -164,3 +157,54 @@ h2 { font-size: 18px; }
 .rep.days { table-layout: fixed; margin-top: 2px; }
 .rep.days th, .rep.days td { padding: 5px 0; text-align: center; }
 .rep.days th:first-child { text-align: left; padding-left: 0; color: var(--ink-2); font-weight: 400; }
+
+/* Phone layout. Everything below applies only to screens 760px wide or less, so the desktop is unchanged. */
+@media (max-width: 760px) {
+  /* Inputs at 16px stop iPhone zooming in when you tap a box. */
+  input, select, textarea, .input, .select, .logbox textarea { font-size: 16px; }
+  h1 { font-size: 24px; }
+  .m-only { display: inline; }
+
+  /* Top bar: brand, search and Add on one line; the page links scroll sideways on a second line. */
+  .shell { flex-direction: column; }
+  .nav { position: sticky; top: 0; z-index: 10; height: auto; flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 0; }
+  .nav .brand { padding: 0 4px; font-size: 20px; }
+  .nav .search { flex: 1 1 0; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .nav .search kbd { display: none; }
+  .nav .add { margin: 0; }
+  .nav .links { flex: 1 1 100%; flex-direction: row; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 2px 12px 8px; }
+  .nav .links::-webkit-scrollbar { display: none; }
+  .nav .links a { flex: none; padding: 7px 12px; }
+  .nav .spacer { display: none; }
+  .nav .me { order: 10; flex: 1 1 100%; padding: 0 4px 8px; display: none; }
+  .main { padding: 16px 14px 40px; }
+  .wrap { gap: 18px; }
+
+  /* Tabs scroll sideways instead of wrapping onto a second line. */
+  .tabs .list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 16px; max-width: 100%; }
+  .tabs .list::-webkit-scrollbar { display: none; }
+  .tab { flex: none; white-space: nowrap; }
+
+  /* Table rows become small stacked cards: the name gets the full first line, the rest flows underneath. */
+  .thead { display: none; }
+  .trow { flex-wrap: wrap; gap: 4px 12px; padding: 10px 14px; }
+  .trow > * { width: auto !important; text-align: left !important; }
+  .trow > :first-child { flex: 1 1 100% !important; }
+  .trow > .cell-main { white-space: normal; }
+  .trow > .cell-tags { flex: 0 1 auto; }
+  .trow .select { min-height: 40px; }
+  .trow.today > :nth-child(2) { flex: 1 1 100% !important; }
+  .trow.today > .acts { margin-left: auto; }
+  .trow.today > .acts .select { width: 104px; }
+  .trow.cand > .select, .trow.cand > input { flex: 1 1 40%; }
+  .trow.cand > .btn { flex: none; width: 64px !important; }
+
+  /* Note cards: the collapse arrow sits in the top corner instead of floating mid-line. */
+  .note { position: relative; padding-right: 36px; }
+  .note .meta > button:last-child { position: absolute; top: 4px; right: 6px; }
+
+  .panel { padding: 14px 16px 24px; }
+  .dialog-scrim { padding: 12px; }
+  .dialog { max-height: calc(100vh - 24px); }
+  .grid2 { grid-template-columns: 1fr; }
+}
